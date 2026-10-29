@@ -43,6 +43,7 @@
 | 일출·일몰 | `SunTimes` |
 | 등반 재개 · 짧은 등반 확인 · 종료 확인 | `ClimbResumeView` · `ShortClimbConfirmView` · `ClimbEndConfirmView` |
 | 아바타 크롭 · GIF 커버 재생 · 스와이프 삭제(UIKit 팬 재구현) | `AvatarCropView` · `GifView` · `SwipeToDeleteRow` |
+| 루트 사진 — 기록 루트에 그 산행 중 찍은 사진을 흑백 마커로(설정에서 켤 때 권한 요청, 기기 안에서만 · **웹 없음**) | `RoutePhotos` · `RoutePhotoViewer` · `PhotoMarkIcon` |
 
 ### 남은 일 (앱)
 

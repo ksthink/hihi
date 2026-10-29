@@ -13,7 +13,8 @@ struct ProfileEditView: View {
     @State private var removeImage = false        // 기본 이미지로 되돌림
     @State private var saving = false
     @State private var cropping: UIImage?         // 크롭 화면에 올릴 원본(선택 직후)
-    @StateObject private var settings = ClimbSettings.shared   // 등반 배터리 모드(IOS.md §7-5)
+    @StateObject private var settings = ClimbSettings.shared   // 등반 배터리 모드(IOS.md §7-5)·루트 사진
+    @State private var photoDenied = false                     // 루트 사진을 켰는데 권한이 없음
 
     // 미리보기 이미지 — 새로 고른 것 > (되돌림 아니면)현재 아바타 > 기본
     private var preview: UIImage? { pickedImage ?? (removeImage ? nil : auth.avatar) }
@@ -78,6 +79,7 @@ struct ProfileEditView: View {
 
                 Divider().overlay(t.line).padding(.top, 8)
                 batterySection(t)
+                photoSection(t)
 
                 DevGate().padding(.top, 6)   // DEVMODE — 개발자 모드 토글 (제거 시 이 줄 삭제)
 
@@ -163,6 +165,41 @@ struct ProfileEditView: View {
             // ⚠️ 필수 문구(IOS.md §7-5) — "절전은 기록이 성겨진다"는 오해를 막는다.
             //    스로틀은 화면 표시에만 걸리고 트랙·거리·고도는 무손실이다.
             Text("어느 모드에서도 등반 기록은 똑같이 저장됩니다. 화면 표시만 달라집니다.")
+                .font(.kakao(size: 11)).foregroundStyle(t.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: 루트 사진 — 켤 때 사진 권한을 묻고, 허용될 때만 켠다.
+    private func photoSection(_ t: Theme) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("기록").font(.kakao(size: 12)).foregroundStyle(t.muted)
+            Toggle(isOn: Binding(get: { settings.routePhotos }, set: { on in
+                guard on else { settings.routePhotos = false; photoDenied = false; return }
+                Task {
+                    let ok = await RoutePhotos.requestAccess()
+                    settings.routePhotos = ok; photoDenied = !ok
+                }
+            })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("루트에 사진 표시").font(.kakao(size: 14, weight: .semibold)).foregroundStyle(t.text)
+                    Text("기록 루트에 그 산행 중 찍은 사진을 촬영 위치에 보여 줍니다.")
+                        .font(.kakao(size: 11)).foregroundStyle(t.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(t.text)
+            // iOS 설정에서 사진 권한을 거둬 가면 켜진 채 조용히 아무것도 안 보인다 — 열 때 맞춘다.
+            .onAppear {
+                if settings.routePhotos && !RoutePhotos.hasAccess { settings.routePhotos = false; photoDenied = true }
+            }
+            .padding(.vertical, 10).padding(.horizontal, 12)
+            .background(t.elevated, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.line))
+
+            Text(photoDenied ? "사진 접근이 허용되지 않았습니다. 설정 앱 › 하이하잇 › 사진에서 허용해 주세요."
+                             : "사진은 기기 밖으로 보내지 않습니다.")
                 .font(.kakao(size: 11)).foregroundStyle(t.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }

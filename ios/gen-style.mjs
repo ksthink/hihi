@@ -347,6 +347,14 @@ function make(theme, baseMode) {
                 "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top" },
       paint: { "text-color": tc.line, "text-halo-color": tc.casing, "text-halo-width": 1.6 } },
   );
+  // ── 루트 사진 마커 — 그 루트를 걷는 동안 찍은 사진 위치(근접 묶음당 1개). ──
+  // ⚠️ 앱 전용: 웹엔 사진 기능이 없어 app.js 대응 줄이 없다. 빈 FC 로 두고 MapView.setRoutePhotos 가 채운다
+  //    (property gid = 묶음 id → 탭 시 전체화면 보기). 아이콘 photo-mark 는 MapView 가 런타임 UIImage 로 등록. 시종점 위·고도 커서 아래에 얹는다(출발점 사진이 시종점 점에 가리지 않게).
+  style.sources["rec-photos"] = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+  style.layers.push(
+    { id: "rec-photo", type: "symbol", source: "rec-photos",
+      layout: { "icon-image": "photo-mark", "icon-allow-overlap": true, "icon-ignore-placement": true } },
+  );
   // 고도 프로필에서 고른 지점 — 루트 위 강조 마커(비어 있음, MapView.setRouteCursor 가 채움). 시종점 위에 얹는다.
   style.sources["rec-cursor"] = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
   style.layers.push(

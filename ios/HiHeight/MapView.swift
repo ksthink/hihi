@@ -112,6 +112,8 @@ struct MapView: UIViewRepresentable {
     var onHeadingChanged: ((Bool) -> Void)? = nil    // 나침반(헤딩) 추적 on/off 통지 → 위치 버튼 아이콘 상태
     var airStation: AirQuality? = nil                // 지금 값을 준 측정소 — 핀 하나(웹 showAirStation)
     var onAirStationTapped: (() -> Void)? = nil      // 측정소 핀 탭 → 상세 시트
+    var routePhotos: [RoutePhotoGroup] = []          // 루트 보기 — 걷는 동안 찍은 사진 위치(묶음당 마커 1개)
+    var onPhotoTapped: ((Int) -> Void)? = nil        // 사진 마커 탭 → 묶음 id 통지
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -168,6 +170,8 @@ struct MapView: UIViewRepresentable {
         context.coordinator.setRouteCursor(routeCursor, on: mv)                 // 고도 프로필 커서 마커
         context.coordinator.onAirStationTapped = onAirStationTapped
         context.coordinator.setAirStation(airStation, on: mv)                   // 대기질 측정소 핀
+        context.coordinator.onPhotoTapped = onPhotoTapped
+        context.coordinator.setRoutePhotos(routePhotos, on: mv)                 // 루트 사진 마커
         context.coordinator.applyUserState(tracking: tracking, locateTick: locateTick, on: mv)
     }
 
@@ -228,12 +232,14 @@ struct MapView: UIViewRepresentable {
         private var airStationKey = ""      // 마지막 반영한 측정소 좌표 (중복 갱신 방지)
         private var desiredAir: AirQuality?  // 스타일 재로드 뒤 다시 꽂기 위한 마지막 값
         private var overlapKey = ""         // 마지막 반영한 겹침 구간 식별 (중복 갱신 방지)
+        private var appliedPhotos: [RoutePhotoGroup]?   // 마지막 반영한 사진 마커 (중복 갱신 방지)
         // 스타일 재로드(테마·지도유형 전환) 직후 즉시 재주입할 원본 — 다음 updateUIView 를
         // 기다리면 트리거가 우연한 상태 변화뿐이라 루트가 수 초간 사라진다(2026-07-26 실기).
         private var desiredTrack: [[Double]] = []      // 등반 라이브 트랙
         private var desiredRecTrack: [[Double]]?       // 기록 루트
         private var desiredOverlap: [[[Double]]] = []  // 겹침 반전 구간
         private var desiredCursor: [Double]?           // 고도 프로필 커서
+        private var desiredRoutePhotos: [RoutePhotoGroup] = []  // 사진 마커
         private var recFitKey = ""          // fit 완료한 기록 트랙 키 — 재로드 재주입 시 재fit 방지
         private var coursesVisible = true   // 정규 코스 선/배지 표시 여부 (루트 보기에서 토글)
         private var routeMode = false       // 루트 보기 모드 — 코스를 2배 두께 레이어로, 출발/도착 텍스트 숨김
@@ -463,6 +469,12 @@ struct MapView: UIViewRepresentable {
             style.setImage(AirIcon.image(ink: ink), forName: "air-station-mark")
         }
 
+        // 루트 사진 마커 등록 — rec-photo 레이어가 참조하는 이름. 빠뜨리면 레이어가 통째로 안 그려진다.
+        func registerPhotoIcon(on style: MLNStyle) {
+            let ink = dark ? UIColor(white: 0.949, alpha: 1) : UIColor(white: 0.067, alpha: 1)
+            style.setImage(PhotoMarkIcon.image(ink: ink, casing: dark ? .black : .white), forName: "photo-mark")
+        }
+
         // 코스 번호 배지 이미지 등록 — 웹 makeBadge 대응. 미선택=badge-N, 선택=badge-N-sel(반전).
         // 스타일 로드/테마 전환마다 재등록. course-no-badges 레이어가 런타임 표현식으로 선택 코스만 -sel 로.
         func registerBadges(on style: MLNStyle) {
@@ -523,9 +535,22 @@ struct MapView: UIViewRepresentable {
         // 지도에서 등산로/배지 탭 → 해당 코스 선택 통지(웹 trail-hit/course-no-badges 클릭 → selectByName).
         var onCourseTapped: ((String) -> Void)?
         var onAirStationTapped: (() -> Void)?
+        var onPhotoTapped: ((Int) -> Void)?
         @objc func handleTap(_ g: UITapGestureRecognizer) {
             guard let mv = g.view as? MLNMapView else { return }
             let pt = g.location(in: mv)
+            // 사진 마커를 가장 먼저 본다 — 걸은 선·코스·측정소 위에 얹혀 있어 탭이 겹치면 사진이 우선.
+            // 아이콘(28×23pt)보다 넉넉한 44pt 사각형으로 — 점 하나로는 손가락이 자주 빗나간다.
+            let hit = CGRect(x: pt.x - 22, y: pt.y - 22, width: 44, height: 44)
+            // 마커가 겹쳐 있으면 탭 지점에 화면상 가장 가까운 것.
+            func dist(_ f: MLNFeature) -> CGFloat {
+                let p = mv.convert(f.coordinate, toPointTo: mv)
+                return hypot(p.x - pt.x, p.y - pt.y)
+            }
+            if let f = mv.visibleFeatures(in: hit, styleLayerIdentifiers: ["rec-photo"]).min(by: { dist($0) < dist($1) }),
+               let gid = (f.attribute(forKey: "gid") as? NSNumber)?.intValue {
+                onPhotoTapped?(gid); return
+            }
             // 측정소를 먼저 본다 — 코스 위에 겹쳐 있으면 작은 쪽이 잡히지 않는다.
             if !mv.visibleFeatures(at: pt, styleLayerIdentifiers: ["air-station", "air-station-mark"]).isEmpty {
                 onAirStationTapped?(); return
@@ -807,6 +832,23 @@ struct MapView: UIViewRepresentable {
             src.shape = sh
         }
 
+        // 루트 사진 마커 — rec-photos 소스에 묶음당 점 하나(gid = 묶음 id). 같은 묶음이면 건너뛴다.
+        func setRoutePhotos(_ groups: [RoutePhotoGroup], on mv: MLNMapView) {
+            desiredRoutePhotos = groups
+            guard let style = mv.style,
+                  let src = style.source(withIdentifier: "rec-photos") as? MLNShapeSource else { return }
+            if groups == appliedPhotos { return }
+            appliedPhotos = groups
+            let pts: [MLNPointFeature] = groups.compactMap { g in
+                guard g.coord.count >= 2 else { return nil }
+                let f = MLNPointFeature()
+                f.coordinate = CLLocationCoordinate2D(latitude: g.coord[1], longitude: g.coord[0])
+                f.attributes = ["gid": g.id]
+                return f
+            }
+            src.shape = pts.isEmpty ? nil : MLNShapeCollectionFeature(shapes: pts)
+        }
+
         // 고도 프로필에서 고른 지점을 rec-cursor 소스로 반영(마커 하나). nil 이면 지움.
         func setRouteCursor(_ coord: [Double]?, on mv: MLNMapView) {
             desiredCursor = coord
@@ -892,6 +934,7 @@ struct MapView: UIViewRepresentable {
             registerPOIIcons(on: style)          // POI 아이콘(전철역·주차장·사찰 등) 등록
             registerAirIcon(on: style)           // 측정소 핀 통풍 기호(테마색) 등록
             registerHereIcon(on: style)          // 등반 중 내 위치 픽토그램(테마색) 등록
+            registerPhotoIcon(on: style)         // 루트 사진 마커(테마색) 등록
             if let d = desired { applyOverlay(d, on: mapView) }
             setCourseEnds(desiredCourse, on: mapView)
             // ⚠️ 측정소 핀도 키를 리셋해야 한다. 스타일이 재로드되면 소스가 비는데 키는 남아 있어
@@ -904,13 +947,14 @@ struct MapView: UIViewRepresentable {
             applyCourseVisibility(style)                            // 코스 표시 상태 재적용(루트 보기 포함)
             ensureBeam(on: style)                                   // 등반 나침반 빔 소스/레이어/아이콘(테마 색) 재구성
             refreshBeam()
-            trackCount = -1; recTrackKey = ""; recCursorKey = ""; overlapKey = ""  // 재주입 강제(키 리셋)
+            trackCount = -1; recTrackKey = ""; recCursorKey = ""; overlapKey = ""; appliedPhotos = nil  // 재주입 강제(키 리셋)
             // 트랙류는 여기서 **즉시** 재주입 — 다음 updateUIView(우연한 상태 변화)를 기다리면
             // 테마·지도유형 전환 때 루트가 수 초간 사라져 보인다(2026-07-26 실기).
             setTrack(desiredTrack, on: mapView)
             setRecordTrack(desiredRecTrack, on: mapView)
             setRecordOverlap(desiredOverlap, on: mapView)
             setRouteCursor(desiredCursor, on: mapView)
+            setRoutePhotos(desiredRoutePhotos, on: mapView)
         }
 
         // 지도 이동 종료마다 중심 좌표 통지(국가지점번호) + 축척 통지(스케일바).

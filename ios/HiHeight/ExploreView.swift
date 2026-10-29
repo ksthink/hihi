@@ -53,6 +53,8 @@ struct ExploreView: View {
     @State private var routeOverlap: [[[Double]]]? = nil  // 코스와 겹치는 걸은 구간(계산 캐시, nil=미계산)
     @State private var routeCursor: [Double]? = nil       // 고도 프로필에서 고른 지점 [lng,lat](지도 마커)
     @State private var routeCardH: CGFloat = 300          // 루트 카드 실측 높이(컨트롤·스케일 여백)
+    @State private var routePhotos: [RoutePhotoGroup] = []  // 그 산행 중 찍은 사진 묶음(기기 사진 보관함에서)
+    @State private var openPhotoGroup: RoutePhotoGroup?     // 지도에서 누른 사진 마커 → 보기 화면
     @State private var gpxFile: GPXFile?                  // GPX 공유 시트(item 기반 — 값이 준비돼야 뜸)
 
     // 루트 보기 모드 여부 — 기록 탭에서 "루트"를 탭해 들어온 상태(등반 중이면 우선).
@@ -123,7 +125,9 @@ struct ExploreView: View {
                         onHeadingChanged: { headingOn = $0 },          // 나침반 추적 on/off → 위치 버튼 강조
                         // 대기질 — 지금 값을 준 측정소 한 곳만 찍고, 누르면 상세.
                         airStation: airPin,
-                        onAirStationTapped: { showAirStation = true })
+                        onAirStationTapped: { showAirStation = true },
+                        routePhotos: inRoute ? routePhotos : [],
+                        onPhotoTapped: { gid in openPhotoGroup = routePhotos.first { $0.id == gid } })
                     .ignoresSafeArea()
 
                 // 스케일바 (좌하단, 시트 위) — 웹 ScaleControl 식 단일 눈금 바. 검색 중엔 숨김.
@@ -308,6 +312,17 @@ struct ExploreView: View {
         // 루트 보기 진입(새 기록)마다 토글·커서·겹침 캐시 초기화 — 이전 루트의 상태가 남지 않게.
         .onChange(of: climb.routeRecord?.id) { _, _ in
             routeShowCourses = false; routeCursor = nil; routeOverlap = nil
+        }
+        // 루트 보기 사진 — 기록·설정이 바뀌면 다시 찾는다(이전 조회는 취소). 기기 밖으로 보내지 않는다.
+        .task(id: "\(climb.routeRecord?.id ?? "")|\(settings.routePhotos)") {
+            routePhotos = []
+            guard settings.routePhotos, inRoute, let r = climb.routeRecord else { return }
+            let found = await RoutePhotos.groups(for: r)
+            if !Task.isCancelled { routePhotos = found }   // 늦게 끝난 이전 기록 조회가 덮어쓰지 않게
+
+        }
+        .fullScreenCover(item: $openPhotoGroup) { g in
+            RoutePhotoViewer(assetIDs: g.assetIDs, onClose: { openPhotoGroup = nil })
         }
         // 최대절전 — 등반이 시작되면 곧바로 내비로 들어간다(IOS.md §7-5). 새 화면을 만들지 않고
         // 기존 NavView 를 그대로 쓴다. 닫으면 지도로 돌아오므로 사용자가 언제든 확인할 수 있다.

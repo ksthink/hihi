@@ -52,5 +52,14 @@ final class ClimbSettings: ObservableObject {
         didSet { UserDefaults.standard.set(batteryMode.rawValue, forKey: BatteryMode.storageKey) }
     }
 
-    private init() { batteryMode = BatteryMode.saved() }
+    // 루트 보기에 그 산행 중 찍은 사진 표시(기본 꺼짐 — 켤 때 사진 권한을 묻는다)
+    @Published var routePhotos: Bool {
+        didSet { UserDefaults.standard.set(routePhotos, forKey: Self.routePhotosKey) }
+    }
+    private static let routePhotosKey = "hiheight-route-photos"
+
+    private init() {
+        batteryMode = BatteryMode.saved()
+        routePhotos = UserDefaults.standard.bool(forKey: Self.routePhotosKey)
+    }
 }
