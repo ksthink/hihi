@@ -27,7 +27,7 @@ struct DeungView: View {
 
     // 저장된 지도 목록 — savedMaps 와 초기 선택 복원이 함께 쓴다.
     private var savedMountains: [Mountain] {
-        catalog.mountains.filter { packs.downloaded.contains($0.id) || packs.downloadingCode == $0.id }
+        catalog.mountains.filter { packs.downloaded.contains($0.id) }
     }
 
     var body: some View {
@@ -89,10 +89,8 @@ struct DeungView: View {
                     confirmLabel: "업데이트",
                     onConfirm: {
                         updateTarget = nil
-                        Task {
-                            packs.delete(m.id)                                       // 기존 팩 제거
-                            _ = await packs.download(m.id, version: m.pack_version)  // 새로 다운로드
-                        }
+                        // 기존 팩은 지우지 않는다 — PackStore 가 새 팩을 다 받은 뒤 바꿔치기한다.
+                        Task { await packs.download(m.id, version: m.pack_version) }
                     },
                     onCancel: { updateTarget = nil })
                 .transition(.opacity)
@@ -295,7 +293,6 @@ struct DeungView: View {
     }
 
     @ViewBuilder private func savedMaps(_ t: Theme, _ proxy: ScrollViewProxy) -> some View {
-        // 업데이트로 재다운로드 중인 산도 목록 유지(삭제 후 받는 동안 행이 사라지지 않게).
         let saved = savedMountains
         if !saved.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -344,7 +341,8 @@ struct DeungView: View {
                         .contentShape(Rectangle())
                     } accessory: {
                         // ⚠️ 버튼을 위 HStack 안에 두면 스와이프 행의 제스처 판이 터치를 가져가 안 눌린다.
-                        if packs.downloadingCode != m.id && updateAvailable(m) {
+                        // 다른 산을 받는 중이면 숨긴다 — 눌러도 download() 가 조용히 거절한다.
+                        if packs.downloadingCode == nil && updateAvailable(m) {
                             // 누르는 영역을 알약보다 넉넉히(세로 50pt) — 작은 알약만으로는 빗나가면 행 탭이 된다.
                             Button { updateTarget = m } label: {
                                 updatePill(on, t)
@@ -363,7 +361,6 @@ struct DeungView: View {
                 titleVisibility: .visible, presenting: deletePackTarget) { m in
                 Button("삭제", role: .destructive) { packs.delete(m.id); Task { await auth.removeSavedPack(m.id) } }
             } message: { m in Text("\(m.name)의 저장된 지도를 삭제합니다.") }
-            // 업데이트 확인 — 예: 기존 팩 삭제 후 새 버전 다운로드(성공 시 설치 버전 기록 → 버튼 사라짐).
             // 업데이트 확인은 앱 UI 팝업(ConfirmPromptView)으로 — body 상단 overlay 에 있다.
         }
     }

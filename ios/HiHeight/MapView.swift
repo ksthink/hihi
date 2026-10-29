@@ -189,16 +189,30 @@ struct MapView: UIViewRepresentable {
         let glyphsBase = Bundle.main.bundleURL.appendingPathComponent("glyphs").absoluteString
         json["glyphs"] = "\(glyphsBase)/{fontstack}/{range}.pbf"
         // 오프라인이면 base 벡터소스를 로컬 pmtiles 로 교체
-        let code = offlineBase?.deletingLastPathComponent().lastPathComponent ?? "bundle"
+        let fm = FileManager.default
+        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        var name = offlineBase?.deletingLastPathComponent().lastPathComponent ?? "bundle"
         if let base = offlineBase,
            var sources = json["sources"] as? [String: Any],
            var proto = sources["protomaps"] as? [String: Any] {
-            proto["url"] = "pmtiles://\(base.absoluteString)"
+            // ⚠️ MapLibre 는 pmtiles 머리말·목차를 **URL 별로** 캐시하고 비우지 않는다
+            //    (pmtiles_file_source.cpp header_cache·directory_cache). 팩 업데이트는 같은 경로에
+            //    새 파일을 바꿔치기하므로 URL 이 같으면 옛 목차로 새 파일을 읽어 타일이 깨진다.
+            //    설치마다 바뀌는 inode 로 이름 붙인 심볼릭 링크를 거쳐 URL 을 바꾼다
+            //    (스타일 파일 이름도 따라 바뀌어 열린 지도가 스타일을 다시 불러온다).
+            let ino = (try? fm.attributesOfItem(atPath: base.path))?[.systemFileNumber] as? Int ?? 0
+            name += "-\(ino)"
+            let link = caches.appendingPathComponent("pmtiles-\(name).pmtiles")
+            // 앱 업데이트로 컨테이너 경로가 바뀌면 링크가 끊긴다 — 따라가서 없으면 다시 만든다.
+            if !fm.fileExists(atPath: link.path) {
+                try? fm.removeItem(at: link)
+                try? fm.createSymbolicLink(at: link, withDestinationURL: base)
+            }
+            proto["url"] = "pmtiles://\(link.absoluteString)"
             sources["protomaps"] = proto
             json["sources"] = sources
         }
-        let out = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("runtime-\(resource)-\(code).json")
+        let out = caches.appendingPathComponent("runtime-\(resource)-\(name).json")
         guard let outData = try? JSONSerialization.data(withJSONObject: json) else { return nil }
         try? outData.write(to: out)
         return out
