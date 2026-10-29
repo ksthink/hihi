@@ -92,11 +92,16 @@ struct SwipeToDeleteRow<Content: View, Accessory: View>: View {
                         })
                 }
                 .overlay(alignment: .trailing) {
-                    accessory.background(GeometryReader { g in
-                        Color.clear
-                            .onAppear { accessoryFrame = g.frame(in: .named(Self.space)) }
-                            .onChange(of: g.frame(in: .named(Self.space))) { _, v in accessoryFrame = v }
-                    })
+                    // ⚠️ 빈 accessory 를 재면 **행 전체** 크기가 나온다 → 행 어디를 눌러도 통과시켜
+                    //    탭이 죽는다(9/17~10/29 기록 루트가 안 열림). 히트 테스트 실측:
+                    //    EmptyView 는 GeometryReader·onGeometryChange 둘 다 행 전체를 보고한다.
+                    //    `if` 가 거짓인 빈 칸은 onGeometryChange 로 재면 0 이 나온다.
+                    //    그래서 EmptyView 는 아예 재지 않고, 나머지는 onGeometryChange 로 잰다.
+                    if Accessory.self != EmptyView.self {
+                        accessory.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                            accessoryFrame = $0
+                        }
+                    }
                 }
                 .coordinateSpace(name: Self.space)             // 오버레이 UIView 좌표와 같은 기준
                 .offset(x: offset)
