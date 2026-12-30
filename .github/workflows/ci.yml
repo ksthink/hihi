@@ -1,0 +1,26 @@
+# CI — push·PR 마다 문법·데이터·대기질 로직 일치를 검사한다. 검사 내용은 scripts/ci_check.py 머리 주석.
+# 배포(CD)는 여기서 하지 않는다 — 웹은 Vercel Git 연동, iOS 는 testflight.sh, EC2 는 수동 pull.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 scripts/ci_check.py

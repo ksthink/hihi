@@ -272,6 +272,16 @@ bash testflight.sh                          # 아카이브 → App Store Connect
 - 빌드번호 = `git rev-list --count HEAD` — 커밋 없이 재실행하면 애플이 같은 번호를 거부합니다.
 - 내부 테스터 배포라 심사 없이 처리(5~15분) 후 설치. 함정 목록 포함 상세: [ios/README.md](ios/README.md).
 
+### CI (GitHub Actions)
+push·PR 마다 `.github/workflows/ci.yml` 이 `scripts/ci_check.py` 를 돌립니다(1분 안쪽). 로컬에서도 같은 명령:
+```bash
+python3 scripts/ci_check.py     # 표준 라이브러리 + node 22 만 필요
+```
+- 파이썬·JS 문법, 저장소 JSON 파싱, 표시설정(서버 검증 통과 + 기본값 4곳 일치),
+  대기질 권역 로직(`api/air.js` ↔ `admin_server.py`) 일치와 초안 `지역` 표기.
+- ⚠️ `node --check` 는 ES 모듈 파일의 문법 오류를 놓칩니다 — 검사는 `.mjs` 사본으로 합니다.
+- CI 는 **검사만** 합니다. 실패해도 Vercel 배포를 막지 않습니다(배포는 Vercel Git 연동이 따로 함).
+
 ### 웹 배포 (Vercel)
 `main` push → **웹만** 자동 재배포. iOS 는 수동(`testflight.sh`).
 - `api/tiles.js` = R2 기저 타일 same-origin 프록시(웹 CORS 회피 — iOS 는 R2 직결이라 불필요)
@@ -352,6 +362,7 @@ hihi/
 │   └── …                                (변환·시드·아이콘 등)
 │
 ├── api/                                 Vercel 함수 (tiles·weather·air 프록시 + _stations.json)
+├── .github/workflows/ci.yml             CI — scripts/ci_check.py 실행
 ├── fonts/                               UI 폰트 + 지도 글리프 (자체 호스팅)
 ├── data/                                팩 원본 (산출물 tiles/·packs/ 는 gitignore)
 ├── supabase/schema.sql                  DB 스키마 + RLS (+ 트랙·meta 계약 주석)
