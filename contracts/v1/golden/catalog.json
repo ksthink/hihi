@@ -1,0 +1,104 @@
+[
+ {
+  "id": "113050202",
+  "name": "북한산",
+  "region": "서울 강북",
+  "elev": 836,
+  "center": [
+   126.97,
+   37.655
+  ],
+  "zoom": 12,
+  "bbox": [
+   126.92,
+   37.6,
+   127.02,
+   37.71
+  ],
+  "pack_version": 24,
+  "pack_size_kb": 2993,
+  "created_at": "2026-07-14T00:39:57.709065+00:00",
+  "sort_order": 100,
+  "published": true,
+  "famous": true,
+  "updated_at": "2026-09-05T07:17:28.779066+00:00",
+  "lists": [
+   "bac100"
+  ]
+ },
+ {
+  "id": "427700101",
+  "name": "가리왕산",
+  "region": "강원도 정선군 정선읍 회동리",
+  "elev": 1562,
+  "center": [
+   128.555,
+   37.455
+  ],
+  "zoom": 12,
+  "bbox": [
+   128.49,
+   37.41,
+   128.62,
+   37.5
+  ],
+  "pack_version": 7,
+  "pack_size_kb": 1782,
+  "created_at": "2026-09-05T06:06:37.655806+00:00",
+  "sort_order": 100,
+  "published": true,
+  "famous": true,
+  "updated_at": "2026-09-05T07:17:30.706638+00:00",
+  "lists": []
+ },
+ {
+  "id": "448100401",
+  "name": "덕숭산",
+  "region": "충청남도 예산군 덕산면 대치리",
+  "elev": 495,
+  "center": [
+   126.625,
+   36.665
+  ],
+  "zoom": 12,
+  "bbox": [
+   126.6,
+   36.64,
+   126.65,
+   36.69
+  ],
+  "pack_version": 1,
+  "pack_size_kb": 1402,
+  "created_at": "2026-09-09T05:37:47.004524+00:00",
+  "sort_order": 100,
+  "published": true,
+  "famous": true,
+  "updated_at": "2026-09-09T05:37:45.922497+00:00",
+  "lists": []
+ },
+ {
+  "id": "900000001",
+  "name": "민둥산",
+  "region": "강원 정선",
+  "elev": 1119,
+  "center": [
+   128.777,
+   37.283
+  ],
+  "zoom": 13,
+  "bbox": [
+   128.747,
+   37.253,
+   128.807,
+   37.313
+  ],
+  "pack_version": 3,
+  "pack_size_kb": 1344,
+  "created_at": "2026-09-16T12:29:06.004652+00:00",
+  "sort_order": 100,
+  "published": true,
+  "famous": true,
+  "updated_at": "2026-09-17T01:50:50.731286+00:00",
+  "lists": []
+ }
+]

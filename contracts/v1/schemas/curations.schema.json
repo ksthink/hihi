@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/curations",
+  "title": "config curations.json — 추천 탭 매거진",
+  "$comment": "생산: admin_server.py _norm_curations(). 소비: 웹 app.js, iOS Curation.swift. 항목 종류별 규칙(spot 은 coord 필수, url 은 free 만)은 서버 검증이 기준 — CI 가 그 함수도 돌린다.",
+  "$defs": {
+    "position": {
+      "description": "[경도, 위도] — WGS84, 한국 범위. 고도는 넣지 않는다(v1 생산자는 2원소만 낸다).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 124.0,
+          "maximum": 132.0
+        },
+        {
+          "type": "number",
+          "minimum": 32.0,
+          "maximum": 39.5
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "curations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "curations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^cu-[0-9a-z]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "code"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "enum": [
+                    "mountain",
+                    "course",
+                    "spot",
+                    "free"
+                  ]
+                },
+                "code": {
+                  "description": "9자리 산코드. free 는 free-<hex> 합성 키.",
+                  "type": "string",
+                  "pattern": "^([0-9]{9}|free-[0-9a-f]{4,16})$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "mountain": {
+                  "type": "string"
+                },
+                "coord": {
+                  "$ref": "#/$defs/position"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                "sub": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": "string"
+                },
+                "credit": {
+                  "type": "string"
+                },
+                "img": {
+                  "type": "string",
+                  "pattern": "^https://"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

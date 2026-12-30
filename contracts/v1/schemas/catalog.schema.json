@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/catalog",
+  "title": "Supabase mountains — 팩 카탈로그 행 배열(anon 은 published 만 본다)",
+  "$comment": "생산: scripts/publish_pack.py publish() upsert. 소비: 웹 loadCatalog, iOS Mountain.swift·CatalogStore.swift. 컬럼 정의: supabase/schema.sql",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "name",
+      "center",
+      "zoom"
+    ],
+    "properties": {
+      "id": {
+        "description": "산림청 산코드 9자리(수동 등록은 9xxxxxxxx).",
+        "type": "string",
+        "pattern": "^[0-9]{9}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "region": {
+        "description": "대기질 예보 권역 판정에 쓰인다 — \"시도약칭 시군\"(예: 충남 예산)이어야 예보가 나온다.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "elev": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "center": {
+        "$ref": "#/$defs/position"
+      },
+      "zoom": {
+        "type": "number"
+      },
+      "bbox": {
+        "description": "[minLng, minLat, maxLng, maxLat]",
+        "type": [
+          "array",
+          "null"
+        ],
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "number"
+        }
+      },
+      "pack_version": {
+        "description": "발행마다 +1. 기기의 저장 팩과 비교해 업데이트를 안내한다.",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "pack_size_kb": {
+        "description": "0 = 발행 전(소비 측은 표시 생략).",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "sort_order": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "published": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "famous": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "lists": {
+        "description": "공식 추천 분류: bac100 · knps",
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "updated_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "position": {
+      "description": "[경도, 위도] — WGS84, 한국 범위. 고도는 넣지 않는다(v1 생산자는 2원소만 낸다).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 124.0,
+          "maximum": 132.0
+        },
+        {
+          "type": "number",
+          "minimum": 32.0,
+          "maximum": 39.5
+        }
+      ]
+    }
+  }
+}

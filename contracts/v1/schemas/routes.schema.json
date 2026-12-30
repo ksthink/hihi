@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/routes",
+  "title": "팩 routes.geojson — 산의 공개 코스",
+  "$comment": "생산: scripts/draft_store.py to_pack(). 소비: 웹 app.js, iOS Course.swift. 명세: contracts/v1/README.md §2",
+  "$defs": {
+    "position": {
+      "description": "[경도, 위도] — WGS84, 한국 범위. 고도는 넣지 않는다(v1 생산자는 2원소만 낸다).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 124.0,
+          "maximum": 132.0
+        },
+        {
+          "type": "number",
+          "minimum": 32.0,
+          "maximum": 39.5
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "type",
+    "features"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "FeatureCollection"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "Feature"
+          },
+          "geometry": {
+            "type": "object",
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "MultiLineString"
+              },
+              "coordinates": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "$ref": "#/$defs/position"
+                  }
+                }
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "difficulty",
+              "distance_km",
+              "time_hr",
+              "kind",
+              "desc",
+              "profile",
+              "min_elev",
+              "max_elev",
+              "ascent",
+              "descent"
+            ],
+            "properties": {
+              "no": {
+                "description": "코스 번호 — 지도 배지·정렬. 없을 수 있다.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "difficulty": {
+                "enum": [
+                  "초급",
+                  "중급",
+                  "고급"
+                ]
+              },
+              "distance_km": {
+                "type": "number",
+                "minimum": 0
+              },
+              "time_hr": {
+                "description": "소수 시간(1.5 = 1시간 30분). 표시 변환은 소비 측.",
+                "type": "number",
+                "minimum": 0
+              },
+              "kind": {
+                "description": "코스 출처 라벨. 기본값 \"운영자 큐레이션\".",
+                "type": "string",
+                "minLength": 1
+              },
+              "desc": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "profile": {
+                "description": "고도 프로필 48칸(m).",
+                "type": "array",
+                "minItems": 48,
+                "maxItems": 48,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "min_elev": {
+                "type": "integer"
+              },
+              "max_elev": {
+                "type": "integer"
+              },
+              "ascent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "descent": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

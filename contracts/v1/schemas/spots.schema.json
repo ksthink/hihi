@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/spots",
+  "title": "팩 spots.geojson — 산의 스팟(정상·시설)",
+  "$comment": "생산: scripts/draft_store.py to_pack(). 소비: 웹 app.js·iOS gen-style.mjs 의 지도 표현식(get \"…\"). 명세: contracts/v1/README.md §2",
+  "$defs": {
+    "position": {
+      "description": "[경도, 위도] — WGS84, 한국 범위. 고도는 넣지 않는다(v1 생산자는 2원소만 낸다).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 124.0,
+          "maximum": 132.0
+        },
+        {
+          "type": "number",
+          "minimum": 32.0,
+          "maximum": 39.5
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "type",
+    "features"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "FeatureCollection"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "Feature"
+          },
+          "geometry": {
+            "type": "object",
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "Point"
+              },
+              "coordinates": {
+                "$ref": "#/$defs/position"
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "category",
+              "detail",
+              "etc"
+            ],
+            "properties": {
+              "id": {
+                "description": "산림청 유래는 원본 숫자 id, 그 밖은 문자열(sp-…).",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "정상",
+                  "장소",
+                  "조망점",
+                  "화장실",
+                  "정자",
+                  "헬기장",
+                  "음수대",
+                  "주차장",
+                  "분기점",
+                  "시종점"
+                ]
+              },
+              "name": {
+                "description": "운영자 라벨. 없으면 앱이 라벨을 그리지 않는다.",
+                "type": "string"
+              },
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "etc": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "main": {
+                "description": "봉우리 위계 — true 주봉, false 부봉(작게).",
+                "type": "boolean"
+              },
+              "disp_zoom": {
+                "description": "스팟별 표시 시작 줌. 99 = 끔. 없으면 분류 전역 설정.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 99
+              },
+              "disp_icon": {
+                "description": "true 기본 아이콘 · false 끔 · 문자열 = BMP 기호(2글자 이하).",
+                "type": [
+                  "boolean",
+                  "string"
+                ],
+                "maxLength": 2
+              },
+              "disp_size": {
+                "type": "number",
+                "minimum": 6,
+                "maximum": 24
+              },
+              "disp_bold": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,89 @@
 
 ---
 
+## 2026-12-30
+
+"GitHub Actions 로 CI/CD 가 적용되고 있나" 질문에서 출발. **CI 는 없었고 CD 는 Vercel Git 연동
+(웹만) 하나뿐**이었다 — `.github/workflows/` 가 이력상 한 번도 없었고 API 로도 워크플로 0개.
+iOS(`testflight.sh`)·EC2(수동 pull) 는 수동. 검사(CI)부터 만들었다. (커밋 `0f46cd2`)
+
+### 생성 / 추가 — CI
+- **`.github/workflows/ci.yml`** — `main` push·PR·수동 실행 시 ubuntu + Python 3.12 + Node 22 로
+  `scripts/ci_check.py` 를 돌린다. 배포는 하지 않는다.
+- **`scripts/ci_check.py`** — 표준 라이브러리 + node 만으로 다섯 검사(로컬도 같은 명령, 1초 안쪽):
+  1. 파이썬 문법(추적 중인 `*.py` 35개) — EC2 `git pull` 뒤 서버가 안 뜨는 걸 미리 막는다.
+  2. JS 문법(`*.js`·`*.mjs` 14개).
+  3. JSON 파싱(`*.json`·`*.geojson` 30개).
+  4. 표시설정 — `spot/poi-display.json` 을 **관리자 서버의 `_norm_display_cfg` 그대로** 통과시키고,
+     기본값이 `admin_server.py`·`app.js`·`basemap-style.js`·`ios/gen-style.mjs` 네 곳에서 같은지 비교.
+     ("일치 유지" 주석만 있던 두 벌 로직 — 작업 중 발견해 추가했다.)
+  5. 대기질 — `api/air.js`(vm 으로 함수만 꺼냄) 와 `admin_server.py` 의 권역 판정·주간 권역명·
+     예보 문자열 파싱·30km 임계·경기북부/강원영동 시군 목록이 같은지, 초안 `지역` 이 에어코리아
+     권역 19개 중 하나로 풀리는지(9/9 실측한 `전라북도 정읍시` 함정).
+- 🐛 **`node --check` 는 ES 모듈 파일의 문법 오류를 못 잡고 0 으로 끝난다**(Node 22 모듈 자동 판별).
+  첫 실행에서 웹 파일이 "ok" 였던 건 검사된 척이었다. import/export 가 있는 파일은 임시 `.mjs`
+  사본으로 검사하도록 고쳤다.
+- `py_compile` 에 `cfile=os.devnull` 을 주면 macOS 에서 FileExistsError — 내장 `compile()` 로 바꿨다.
+
+### 수정 / 변경
+- **`README.md`** §5 에 "CI (GitHub Actions)" 절, §8 구조에 `.github/workflows/ci.yml` 한 줄.
+
+### 검증
+- 현 저장소 전부 통과. 결함 10종을 하나씩 주입해 전부 실패 확인 후 git 으로 원복:
+  파이썬 문법·JSON·ESM/CJS/관리자 JS 문법·이모지 기호·`app.js` 기본값 변경·강원영동 시군 누락·
+  정식 명칭 지역·거리 임계 30→40.
+- 패키지 없는 새 venv 에서도 통과. **GitHub 첫 실행 성공**(17초, run 52674736757).
+
+### 알아둘 것
+- CI 는 **검사만** 한다 — 실패해도 Vercel 배포는 막히지 않는다(막으려면 Vercel 쪽 설정 필요).
+- TestFlight·EC2 자동 배포는 의도적으로 안 했다 — 서명 키를 GitHub 에 맡길 이득이 적고,
+  EC2 는 서버에서 직접 운영 데이터를 고치므로 자동 pull 이 미커밋 작업과 부딪힌다.
+- 원격의 옛 브랜치 `ec2-local-0722`·`ios-s1-spike` 와 미추적 `ww.gpx`(7/25 네이버지도 GPX) 는 그대로 둠.
+
+### 생성 / 추가 — 데이터 계약 v1 고정
+구조 재설계(하네스 도입) 논의에서 "바꾸기 전에 지금 계약을 먼저 얼린다"로 정하고 진행.
+- **`contracts/v1/README.md`** — 계약 명세: 계약 9종의 생산·소비처, CI 가 막는 것/못 보는 것,
+  바꾸는 법(선택 필드 추가는 비파괴, 파괴적 변경은 `contracts/v2/` + 마이그레이션, v1 은 고치지 않음),
+  소비 측 호환 규칙, 알려진 어긋남, 기준 파일 다시 뜨는 법.
+- **`contracts/v1/schemas/`** — JSON Schema 7종(routes·spots·contours·display·curations·catalog·track).
+- **`contracts/v1/golden/`** — 2026-12-30 R2 배포본(팩 2산·config 3종), Supabase 카탈로그 4산,
+  DB 컬럼 고정본(`supabase-columns.json`), 트랙 합성 예시 4종(공개 저장소라 실기록 대신).
+- **`scripts/contract_check.py`** — 의존성 없는 최소 JSON Schema 검사기 + 세 방향 검사:
+  기준 파일 ↔ 스키마 / 생산 쪽(`draft_store.to_pack()` 결과·관리자 config·큐레이션 정규화) ↔ 스키마 /
+  소비 쪽(iOS 구조체 8개·`CatalogStore` select·웹 `saveClimb` 컬럼) ⊆ 계약. `schema.sql` 컬럼 고정 비교.
+
+### 수정 / 변경 — 계약 v1
+- **`scripts/ci_check.py`** — 6번째 검사 "계약 v1" 연결.
+- **`CLAUDE.md`** 필수 규칙에 "계약 명세 = `contracts/v1/`" 한 줄, **`README.md`** CI 절·구조에 한 줄씩.
+- 표시설정 스키마의 줌을 정수 → 실수(0–22)로 완화 — 실데이터 13.5·14.5, 서버 규칙과 맞춤.
+
+### 검증 — 계약 v1
+- 세 산의 R2 routes·spots 가 현재 초안 `to_pack()` 결과와 **완전히 같음**.
+- `schema.sql` 컬럼 전부 실 DB 에 존재(공개 키 REST 조회, 없는 컬럼은 42703 으로 확인).
+- 계약 위반 11종 주입 → 전부 잡힘 후 원복(생산 쪽 필드 추가·삭제, iOS 새 디코딩 필드 3종,
+  DB 컬럼 추가, 웹 기록 컬럼 추가, 난이도 값 오류 2종, 큐레이션 type, select 컬럼).
+
+### 발견 — 고치지 않음(결정 필요)
+- 🚨 **`hihi.ksthink.com` 404** — Vercel 도메인이 10/8 `hihike.metaphr.dev` 로 바뀜. iOS
+  `Config.swift` `proxyBase` 가 옛 주소라 날씨·대기질이 끊겼을 가능성. README·IOS.md 주소도 옛것.
+- 카탈로그 `region` 이 정식 주소인 산 2개(가리왕산·덕숭산) → 예보 등급 None. 초안은 이미 짧은 표기라 재발행하면 해결.
+- R2 큐레이션 1건·카탈로그 민둥산(`900000001`)이 저장소에 없음 — EC2 미커밋 추정.
+
+---
+
+## 2026-12-07
+
+### 수정 / 변경 — README 를 현재 상태로 (커밋 `c6960c0`)
+GitHub 원격과 비교해 로컬이 최신(`713321c`)임을 확인한 뒤, 8/9 이후 멈춰 있던 `README.md` 를 갱신.
+- 소개: 앱이 본체·웹은 관리자/스펙 레퍼런스. §2 에 `hiheight-admin.service`·기계 분담.
+- §3: P1 GPX 원본 좌표·코스 큐레이션 유지·bbox 자동 확장·산림청 데이터에 없는 100대 명산 14개와
+  `지역` 표기 / P2 앱 지도 한글 PBF(`MLNIdeographicFontFamilyName`) / P3 용량 확인 창·원자적 팩
+  업데이트 / P4 루트 사진 / P8 측정소 핀·구운 목록·실황·예보 독립·대기질 로직 세 벌 경고.
+- §4 탭 기능표, §5 `serve.py` 는 구 서버, §7 진행 상태를 IOS.md §0 기준(이식 완료·남은 일)으로,
+  §8 구조, §9 출처표기 누락 경고, §10 BACKUP.md 추가·IOS.md 설명 정정.
+
+---
+
 ## 2026-09-09
 
 "관리자 검색에 덕유산·내장산이 없다"는 질문에서 출발해 **누락 원인 규명 → bbox 자동 확장 →

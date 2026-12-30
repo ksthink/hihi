@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "curations": [
+  {
+   "id": "cu-8mmhy721",
+   "title": "가을산은 억새꽃",
+   "items": [
+    {
+     "type": "course",
+     "code": "900000001",
+     "name": "민둥산 등산코스",
+     "mountain": "민둥산",
+     "sub": "가을산 어디가 좋아요?",
+     "title": "민둥산 (1119m)",
+     "desc": "가을 산행의 필수 코스,\n 정선 억새 명소",
+     "logo": "© 하이하잇",
+     "credit": "@정선군",
+     "img": "https://pub-cfc2302f77a446c1a0fdff6d0ae4e451.r2.dev/images/mountains/900000001-4d6cc0.jpg"
+    },
+    {
+     "type": "spot",
+     "code": "900000001",
+     "name": "민둥산억새축제",
+     "mountain": "민둥산",
+     "coord": [
+      128.778819,
+      37.254345
+     ],
+     "sub": "2026.9.18 ~ 11.8",
+     "title": "민둥산은빛억새축제",
+     "logo": "© 하이하잇",
+     "credit": "@정선군",
+     "img": "https://pub-cfc2302f77a446c1a0fdff6d0ae4e451.r2.dev/images/mountains/900000001-ed53be.jpg"
+    },
+    {
+     "type": "free",
+     "code": "free-afcd03a8",
+     "logo": "© 하이하잇",
+     "img": "https://pub-cfc2302f77a446c1a0fdff6d0ae4e451.r2.dev/images/mountains/free-afcd03a8.gif"
+    }
+   ]
+  }
+ ]
+}

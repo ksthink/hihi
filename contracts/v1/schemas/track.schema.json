@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/track",
+  "title": "Supabase climb_records.track (jsonb) — 등반 트랙 단순화본 + 진단",
+  "$comment": "생산: 웹 app.js saveClimb · iOS AuthStore.swift TrackJSON/DiagJSON. 소비: 앱·웹 기록 탭, 관리자 등반 기록 탭. 컬럼 자체는 null 일 수 있다(웹은 2점 미만이면 null).",
+  "type": "object",
+  "required": [
+    "points"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "points": {
+      "description": "최대 2,000점(균등 솎음). iOS 는 meta 가 있으면 0~1점이어도 저장한다 — 소비 측은 length >= 2 를 확인.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "anyOf": [
+          {
+            "description": "현행: [경도, 위도, 고도m|null, unix초]",
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 124.0,
+                "maximum": 132.0
+              },
+              {
+                "type": "number",
+                "minimum": 32.0,
+                "maximum": 39.5
+              },
+              {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              {
+                "type": "integer",
+                "minimum": 1500000000
+              }
+            ]
+          },
+          {
+            "description": "구형(2026-07 이전): [경도, 위도, unix초] — 소비 측은 길이로 구분.",
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 124.0,
+                "maximum": 132.0
+              },
+              {
+                "type": "number",
+                "minimum": 32.0,
+                "maximum": 39.5
+              },
+              {
+                "type": "integer",
+                "minimum": 1500000000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "elev": {
+      "type": "object",
+      "required": [
+        "min",
+        "max",
+        "ascent",
+        "descent"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "ascent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "descent": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "meta": {
+      "description": "진단 요약(iOS 만). v 가 올라가며 키가 늘었다 — 소비 측은 키 없음을 허용할 것.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "bat_start",
+        "bat_end",
+        "low_power",
+        "charged",
+        "gps_mode",
+        "fixes",
+        "fixes_dropped",
+        "acc_avg"
+      ],
+      "properties": {
+        "v": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "bat_start": {
+          "description": "0~100, -1 = 미측정",
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 100
+        },
+        "bat_end": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 100
+        },
+        "low_power": {
+          "description": "시작 시점 저전력 모드",
+          "type": "boolean"
+        },
+        "charged": {
+          "description": "true 면 소모량 무의미",
+          "type": "boolean"
+        },
+        "gps_mode": {
+          "enum": [
+            "Best",
+            "10m",
+            "100m"
+          ]
+        },
+        "fixes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fixes_dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acc_avg": {
+          "description": "m, -1 = 표본 없음",
+          "type": "number"
+        },
+        "device": {
+          "description": "v2~ · uname machine(예: iPhone14,2)",
+          "type": "string"
+        },
+        "os": {
+          "description": "v2~",
+          "type": "string"
+        },
+        "build": {
+          "description": "v2~ · CFBundleVersion",
+          "type": "string"
+        },
+        "lpm": {
+          "description": "v3~ · 세션 중 1회라도 저전력",
+          "type": "boolean"
+        },
+        "fg_s": {
+          "description": "v3~ · 전경 누적 초",
+          "type": "integer",
+          "minimum": 0
+        },
+        "bg_s": {
+          "description": "v3~ · 배경 누적 초",
+          "type": "integer",
+          "minimum": 0
+        },
+        "bat_mode": {
+          "description": "v4~ · 등반 시작 시점 배터리 모드",
+          "enum": [
+            "normal",
+            "saver",
+            "max"
+          ]
+        }
+      }
+    }
+  }
+}

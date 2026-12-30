@@ -278,7 +278,8 @@ push·PR 마다 `.github/workflows/ci.yml` 이 `scripts/ci_check.py` 를 돌립�
 python3 scripts/ci_check.py     # 표준 라이브러리 + node 22 만 필요
 ```
 - 파이썬·JS 문법, 저장소 JSON 파싱, 표시설정(서버 검증 통과 + 기본값 4곳 일치),
-  대기질 권역 로직(`api/air.js` ↔ `admin_server.py`) 일치와 초안 `지역` 표기.
+  대기질 권역 로직(`api/air.js` ↔ `admin_server.py`) 일치와 초안 `지역` 표기,
+  **데이터 계약 v1**([contracts/v1/](contracts/v1/README.md) — 팩·config·카탈로그·트랙·DB 컬럼의 생산·소비 양쪽).
 - ⚠️ `node --check` 는 ES 모듈 파일의 문법 오류를 놓칩니다 — 검사는 `.mjs` 사본으로 합니다.
 - CI 는 **검사만** 합니다. 실패해도 Vercel 배포를 막지 않습니다(배포는 Vercel Git 연동이 따로 함).
 
@@ -363,6 +364,7 @@ hihi/
 │
 ├── api/                                 Vercel 함수 (tiles·weather·air 프록시 + _stations.json)
 ├── .github/workflows/ci.yml             CI — scripts/ci_check.py 실행
+├── contracts/v1/                        데이터 계약 v1 — 명세·JSON 스키마·기준 파일 (CI 검사)
 ├── fonts/                               UI 폰트 + 지도 글리프 (자체 호스팅)
 ├── data/                                팩 원본 (산출물 tiles/·packs/ 는 gitignore)
 ├── supabase/schema.sql                  DB 스키마 + RLS (+ 트랙·meta 계약 주석)

@@ -1,0 +1,101 @@
+{
+ "$comment": "합성 예시 — 실제 사용자 기록이 아니다. 형태별로 하나씩: iOS 현행(meta v4) · 구형 3원소 · 웹(meta 없음) · GPS 없음(meta v1, points 비어 있음).",
+ "examples": {
+  "ios_v4": {
+   "points": [
+    [
+     126.98,
+     37.66,
+     120.0,
+     1790000000
+    ],
+    [
+     126.981,
+     37.661,
+     131.5,
+     1790000060
+    ],
+    [
+     126.982,
+     37.662,
+     null,
+     1790000120
+    ]
+   ],
+   "elev": {
+    "min": 120,
+    "max": 132,
+    "ascent": 12,
+    "descent": 0
+   },
+   "meta": {
+    "v": 4,
+    "bat_start": 92,
+    "bat_end": 85,
+    "low_power": false,
+    "charged": false,
+    "gps_mode": "Best",
+    "fixes": 3600,
+    "fixes_dropped": 12,
+    "acc_avg": 6.4,
+    "device": "iPhone14,4",
+    "os": "26.0",
+    "build": "329",
+    "lpm": false,
+    "fg_s": 900,
+    "bg_s": 2700,
+    "bat_mode": "normal"
+   }
+  },
+  "legacy_3": {
+   "points": [
+    [
+     126.98,
+     37.66,
+     1790000000
+    ],
+    [
+     126.981,
+     37.661,
+     1790000060
+    ]
+   ]
+  },
+  "web": {
+   "points": [
+    [
+     126.98,
+     37.66,
+     120,
+     1790000000
+    ],
+    [
+     126.981,
+     37.661,
+     125,
+     1790000005
+    ]
+   ],
+   "elev": {
+    "min": 120,
+    "max": 125,
+    "ascent": 5,
+    "descent": 0
+   }
+  },
+  "ios_no_fix_v1": {
+   "points": [],
+   "meta": {
+    "v": 1,
+    "bat_start": -1,
+    "bat_end": -1,
+    "low_power": false,
+    "charged": false,
+    "gps_mode": "10m",
+    "fixes": 0,
+    "fixes_dropped": 0,
+    "acc_avg": -1
+   }
+  }
+ }
+}

@@ -3,7 +3,7 @@
 
     python3 scripts/ci_check.py
 
-표준 라이브러리 + node 만 쓴다(.venv 불필요). 검사 다섯 가지:
+표준 라이브러리 + node 만 쓴다(.venv 불필요). 검사 여섯 가지:
 
 1. 파이썬 문법     — 저장소의 *.py 전부 컴파일. EC2 에서 git pull 뒤 관리자 서버가 안 뜨는 걸 미리 막는다.
 2. JS 문법         — 저장소의 *.js·*.mjs 전부 `node --check`. 웹은 main push 즉시 Vercel 이 배포한다.
@@ -13,6 +13,7 @@
 5. 대기질 로직 일치 — 권역 판정이 `api/air.js`(Vercel)와 `scripts/admin_server.py`(EC2)에 두 벌 있다.
                      같은 입력에 같은 답을 내는지 비교하고, 초안의 `지역`이 예보 권역으로 풀리는지 본다
                      (`전라북도 정읍시` 처럼 정식 명칭이면 예보가 조용히 사라진다 — 2026-09-09 실측).
+6. 계약 v1         — 웹·iOS·관리자가 공유하는 데이터 모양(contracts/v1/). 상세는 scripts/contract_check.py.
 """
 import glob
 import json
@@ -213,6 +214,14 @@ def check_air_parity():
     return len(cases["region"]) + len(cases["week"]) + len(cases["pick"]), len(draft_regions)
 
 
+def check_contract():
+    import contract_check
+    errs, n = contract_check.run()
+    for e in errs:
+        fail("contract", e)
+    return f"기준 파일 {n['golden']}개 · 초안 {n['drafts']}산 · 소비 쪽 {n['consumers']}곳"
+
+
 def main():
     steps = [
         ("파이썬 문법", lambda: f"{check_python()}개 파일"),
@@ -220,6 +229,7 @@ def main():
         ("JSON", lambda: f"{check_json()}개 파일"),
         ("표시설정", lambda: f"설정 2개 · 기본값 비교 {check_display()}쌍"),
         ("대기질 로직 일치", lambda: "비교 {} 건 · 초안 지역 {} 산".format(*check_air_parity())),
+        ("계약 v1", check_contract),
     ]
     for title, run in steps:
         before = len(failures)

@@ -1,0 +1,57 @@
+{
+ "$comment": "supabase/schema.sql 의 테이블·컬럼(순서 포함) 고정본. 실제 DB 에 이 컬럼이 전부 있음을 2026-12-30 공개 키로 확인(없는 컬럼은 42703 오류).",
+ "tables": {
+  "mountains": [
+   "id",
+   "name",
+   "region",
+   "elev",
+   "center",
+   "zoom",
+   "bbox",
+   "pack_version",
+   "pack_size_kb",
+   "sort_order",
+   "published",
+   "famous",
+   "lists",
+   "updated_at",
+   "created_at"
+  ],
+  "profiles": [
+   "user_id",
+   "nickname",
+   "created_at"
+  ],
+  "climb_records": [
+   "id",
+   "user_id",
+   "mountain_id",
+   "course_name",
+   "started_at",
+   "ended_at",
+   "distance_km",
+   "ascent_m",
+   "duration_s",
+   "track",
+   "created_at"
+  ],
+  "saved_packs": [
+   "user_id",
+   "mountain_id",
+   "pack_version",
+   "downloaded_at"
+  ],
+  "mountain_info": [
+   "code",
+   "name",
+   "region",
+   "elev",
+   "manager",
+   "manager_tel",
+   "description",
+   "data_date",
+   "created_at"
+  ]
+ }
+}

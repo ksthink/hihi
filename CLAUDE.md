@@ -22,6 +22,9 @@ iOS 네이티브(SwiftUI + MapLibre Native)가 **본체**이고, 웹(MapLibre GL
 웹과 앱이 **같은 데이터 계약**(팩 규격 `packs/<산코드>/` 4파일, routes/spots properties,
 config JSON 3종, 트랙 포맷, Supabase 스키마)을 공유한다. 한쪽만 바꾸면 반드시 어긋난다.
 
+- **계약 명세 = `contracts/v1/`**(스키마·기준 파일·바꾸는 법). CI(`scripts/contract_check.py`)가
+  생산 쪽 새 필드, iOS 가 기대하는 없는 필드, `schema.sql` 컬럼 변화를 막는다. 바꾸려면 스키마부터 고친다.
+
 - **계약을 바꾸면 웹·iOS 양쪽 반영을 전제로만 진행**하고, `IOS.md` 를 먼저 갱신한다.
 - **관리자에서 만든 데이터가 곧 앱 화면이다.** 좌표·표시설정·큐레이션 변경은 앱에 그대로 나간다
   (예: 2026-09-05 GPX 원본 좌표 전환 → 앱이 그리는 선이 바뀜).

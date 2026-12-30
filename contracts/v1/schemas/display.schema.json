@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hiheight/v1/display",
+  "title": "config spot-display.json · poi-display.json — 분류별 표시 설정",
+  "$comment": "생산: admin_server.py _norm_display_cfg(). 소비: 웹 app.js·basemap-style.js(실행 시 fetch), iOS gen-style.mjs(빌드 때 굽기). 분류 이름 집합은 admin_server.py SPOT/POI_DISPLAY_DEFAULT 가 기준.",
+  "type": "object",
+  "required": [
+    "version",
+    "categories"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "categories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "zoom",
+          "icon",
+          "size",
+          "bold"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "zoom": {
+            "description": "표시 시작 줌(소수 허용, 예: 13.5). null = 끔.",
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 22
+          },
+          "icon": {
+            "description": "true 기본 · false 끔 · 문자열 = BMP 기호(2글자 이하).",
+            "type": [
+              "boolean",
+              "string"
+            ],
+            "maxLength": 2
+          },
+          "size": {
+            "type": "number",
+            "minimum": 6,
+            "maximum": 24
+          },
+          "bold": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
