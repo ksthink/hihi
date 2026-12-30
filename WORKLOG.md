@@ -66,11 +66,23 @@ iOS(`testflight.sh`)·EC2(수동 pull) 는 수동. 검사(CI)부터 만들었다
 - 계약 위반 11종 주입 → 전부 잡힘 후 원복(생산 쪽 필드 추가·삭제, iOS 새 디코딩 필드 3종,
   DB 컬럼 추가, 웹 기록 컬럼 추가, 난이도 값 오류 2종, 큐레이션 type, select 컬럼).
 
-### 발견 — 고치지 않음(결정 필요)
+### 발견
 - 🚨 **`hihi.ksthink.com` 404** — Vercel 도메인이 10/8 `hihike.metaphr.dev` 로 바뀜. iOS
-  `Config.swift` `proxyBase` 가 옛 주소라 날씨·대기질이 끊겼을 가능성. README·IOS.md 주소도 옛것.
-- 카탈로그 `region` 이 정식 주소인 산 2개(가리왕산·덕숭산) → 예보 등급 None. 초안은 이미 짧은 표기라 재발행하면 해결.
-- R2 큐레이션 1건·카탈로그 민둥산(`900000001`)이 저장소에 없음 — EC2 미커밋 추정.
+  `Config.swift` `proxyBase` 가 옛 주소라 날씨·대기질이 끊겨 있었다. → 아래 "장애 복구"에서 해결.
+- 카탈로그 `region` 이 정식 주소인 산 2개(가리왕산·덕숭산) → 예보 등급 None. 초안은 이미 짧은 표기라
+  **EC2 에서 재발행하면 해결**(미처리).
+- R2 큐레이션 1건·카탈로그 민둥산(`900000001`)이 저장소에 없음 — EC2 미커밋 추정(미처리).
+
+### 수정 / 변경 — 날씨·대기질 프록시 장애 복구 (커밋 `cd454fa`)
+- **Vercel**: `hihi` 프로젝트에 `hihi.ksthink.com` 재연결(`ksthink.com` DNS 가 Vercel 이라 즉시 검증).
+  앱과 같은 요청으로 `/api/air`(측정소 실황·등급)·`/api/weather`(`vfcst`, resultCode 00) 정상 확인 →
+  **배포된 앱은 재배포 없이 복구.**
+- **`ios/HiHeight/Config.swift`** — `proxyBase` 를 `https://hihike.metaphr.dev` 로, 주석에 이전 경위.
+  실기기 빌드(서명 없이) 성공. 반영은 **다음 TestFlight 빌드**부터.
+- 문서의 옛 주소를 새 도메인으로: **`README.md`**(웹앱 링크)·**`IOS.md`** §8-1·**`ios/README.md`** 접속표·
+  **`EMERGENCY.md`** 프록시 점검 명령.
+- 알아둘 것: 옛 도메인을 떼려면 새 주소 빌드가 퍼진 뒤에. 시뮬레이터 빌드는 CoreSimulator 버전이
+  낡아(1174 < 1215) 안 돈다 — Xcode 환경 문제, 이번 변경과 무관.
 
 ---
 
