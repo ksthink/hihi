@@ -3,8 +3,9 @@ import Foundation
 // 접속 상수. 스파이크/개발: 타일·글리프·팩 오버레이는 맥 admin_server 프록시 경유.
 // 본 이식 배포 시 R2 커스텀 도메인(IOS.md §8-1)으로 교체 예정.
 enum Config {
-    // 날씨 프록시 — Vercel 배포(HTTPS:443). 웹앱과 동일 /api/weather(기상청 키 은닉). 맥 의존 제거.
-    static let proxyBase = "https://hihi.ksthink.com"
+    // 날씨·대기질 프록시 — Vercel 배포(HTTPS:443). 웹앱과 동일 /api/weather·/api/air(키 은닉).
+    // 2026-10-08 도메인 이전. 옛 hihi.ksthink.com 은 12-30 재연결해 구버전 앱용으로 유지.
+    static let proxyBase = "https://hihike.metaphr.dev"
     // R2 커스텀 도메인 직결(타일·팩·config·이미지). dev pub 엔드포인트(레이트리밋·UA403) 대체(§8-1).
     static let r2Public = "https://hihi.metaphr.dev"
     static var curationsURL: URL? { URL(string: "\(r2Public)/config/curations.json") }

@@ -13,7 +13,7 @@ MapLibre Native iOS + SwiftUI 로 만든 대한민국 등산 앱. 웹앱(`../app
 |---|---|---|
 | 기저 벡터타일(`kr-base`)·음영기복(`kr-terrain`) | `hihi.metaphr.dev` (Cloudflare **R2 커스텀 도메인** 직결) | HTTPS `pmtiles://` Range |
 | 팩 오버레이(`packs/<산코드>/contours·routes·spots.geojson`)·`config/` | `hihi.metaphr.dev` (R2) | HTTPS |
-| 날씨(`/api/weather`) | `hihi.ksthink.com` (Vercel, 기상청 키 은닉) | HTTPS:443 |
+| 날씨(`/api/weather`) | `hihike.metaphr.dev` (Vercel, 기상청 키 은닉) | HTTPS:443 |
 | 지도 글리프(라벨 pbf) | **앱 번들**(`Resources/glyphs/`, 오프라인) | — |
 | 카탈로그·산소개·로그인·기록 | Supabase 직결(anon 키 + RLS) | HTTPS |
 

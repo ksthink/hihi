@@ -28,7 +28,7 @@
   기록(목록·루트 보기·스와이프 삭제·산행 달력·합계·계정). **누락 없음.**
 - **§7-1~7-5** — 백그라운드 GPS(`ClimbStore`), 원본 GPX 로컬 보관·공유시트(`ExploreView`
   `ShareSheet`), 팩 파일시스템·버전 비교(`PackStore`), `fg_s`/`bg_s`/`lpm` 계측, 배터리 모드 3단(`BatteryMode`).
-- **§8-1 R2 커스텀 도메인** — `hihi.metaphr.dev`(팩·config·이미지) + `hihi.ksthink.com`(날씨 프록시), `Config.swift`.
+- **§8-1 R2 커스텀 도메인** — `hihi.metaphr.dev`(팩·config·이미지) + `hihike.metaphr.dev`(날씨·대기질 프록시, 옛 `hihi.ksthink.com` 도 유지), `Config.swift`.
 - **§8-3 얼룩 폴리곤** — 2026-07-22 해결(12일). 경위는 `ISSUE.md` #1.
 - **§8-5 Apple Developer** — TestFlight 운용 중.
 

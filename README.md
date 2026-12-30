@@ -10,7 +10,7 @@
 데이터 계약·같은 파이프라인**을 공유합니다. 사용자 기능은 앱이 앞서 있고(앱 전용 기능 다수),
 웹은 교차 검증용으로 유지합니다.
 
-🔗 **웹앱**: https://hihi.ksthink.com
+🔗 **웹앱**: https://hihike.metaphr.dev (옛 주소 `hihi.ksthink.com` 도 연결 유지)
 📱 **iOS**: TestFlight 내부 테스터 배포 중 (`dev.metaphr.hiheight`)
 
 ---

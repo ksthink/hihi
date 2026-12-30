@@ -129,7 +129,7 @@ Supabase 대시보드 → Authentication → 해당 사용자 → 비밀번호 �
 curl -sI -H "User-Agent: hiheight/1.0" -H "Range: bytes=0-99" \
   https://pub-cfc2302f77a446c1a0fdff6d0ae4e451.r2.dev/kr-base.pmtiles | head -3
 # ② 웹 프록시가 살아 있나
-curl -sI -H "Range: bytes=0-99" https://hihi.ksthink.com/pmtiles/kr-base.pmtiles | head -3
+curl -sI -H "Range: bytes=0-99" https://hihike.metaphr.dev/pmtiles/kr-base.pmtiles | head -3
 ```
 - ① 이 실패 → Cloudflare 장애 또는 파일 삭제(1-4). Cloudflare 상태 페이지 확인.
 - ① 은 되는데 ② 가 실패 → Vercel 문제. Vercel 대시보드에서 함수 로그 확인·재배포.
